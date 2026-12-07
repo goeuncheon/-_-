@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KDC 도서관 모험</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--gold:#fbd000;--red:#e52521;--grn:#43b047;--brk:#c84c0c}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:'DotGothic16','Galmuri11','Malgun Gothic',sans-serif;color:#fff}
+#stage{position:absolute;left:50%;top:50%;width:960px;height:540px;margin:-270px 0 0 -480px;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#bg{position:absolute;inset:0;width:960px;height:540px;image-rendering:pixelated}
+#ch,#ui,#fx{position:absolute;inset:0}#ch{pointer-events:none}#fx{opacity:0;pointer-events:none;background:#000}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+button{font-family:inherit;cursor:pointer}
+.mb{padding:10px 18px;font-size:22px;color:#fff;background:var(--red);border:3px solid #000;box-shadow:inset -4px -4px 0 #a01010,inset 4px 4px 0 #ff7a6e,0 4px 0 #000}
+.mb:active:not(:disabled){transform:translateY(3px);box-shadow:inset -4px -4px 0 #a01010,inset 4px 4px 0 #ff7a6e,0 1px 0 #000}
+.mb:disabled{cursor:default}.mb.good{background:var(--grn);box-shadow:inset -4px -4px 0 #25762b,inset 4px 4px 0 #8be08f,0 4px 0 #000}.mb.bad{background:#444;box-shadow:inset -4px -4px 0 #222,inset 4px 4px 0 #777,0 4px 0 #000;color:#999}
+.org{padding:12px 28px;font-size:26px;background:#ff9a1f;color:#2a1400;border:4px solid #7a3d00;border-radius:8px;box-shadow:0 6px 0 #a85a00,0 0 18px #ff9a1f88;animation:pulse 1s infinite}
+.org:active{transform:translateY(5px);box-shadow:0 1px 0 #a85a00}@keyframes pulse{50%{filter:brightness(1.25)}}
+.wb{display:block;width:280px;margin:12px auto;padding:12px;font-size:26px;background:#000;color:#fff;border:3px solid #fff;box-shadow:5px 5px 0 #666}
+.wb:hover:not(:disabled){background:#fff;color:#000}.wb:disabled{opacity:.35;cursor:default}
+.ttl{position:absolute;left:0;right:0;top:80px;text-align:center}.ttl h1{font-size:84px;font-weight:400;letter-spacing:4px;margin:14px 0 18px;text-shadow:6px 6px 0 #555}.ttl .sub{font-size:24px;color:#ccc}.menu{margin-top:50px}
+#dlg{position:absolute;left:30px;right:30px;bottom:22px;height:150px;background:#000;border:4px solid #fff;outline:3px solid #666;outline-offset:3px;border-radius:6px;padding:20px 26px;font-size:23px;line-height:1.45;color:#fff;display:none;cursor:pointer}
+#nm{position:absolute;top:-24px;left:18px;background:#000;color:#fff;padding:2px 14px;border:3px solid #fff;font-size:19px}
+#ar{position:absolute;right:16px;bottom:6px;animation:bl .8s infinite}@keyframes bl{50%{opacity:.2}}
+#hud{position:absolute;top:8px;right:8px;display:none;gap:6px;z-index:5}
+#hud button{padding:5px 10px;font-size:15px;background:#000;color:#fff;border:2px solid #fff}
+#toast{position:absolute;top:60px;left:50%;transform:translateX(-50%);background:var(--gold);color:#000;padding:8px 20px;border:3px solid #000;font-size:20px;display:none;z-index:6;white-space:nowrap}
+.gx{position:absolute;left:325px;top:10px;width:310px;height:520px;background:#000;border:3px solid #333;border-radius:44px;padding:20px 26px;text-align:center;font-family:Roboto,'Noto Sans KR','Helvetica Neue',Arial,sans-serif;box-shadow:0 0 0 6px #111}
+.gx .sb{display:flex;justify-content:space-between;font-size:13px;color:#ddd;padding:0 10px}
+.gx .bell{display:block;margin:60px auto 0;animation:ring .4s infinite}@keyframes ring{25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+.gx .gt{font-size:92px;font-weight:200;margin-top:20px;letter-spacing:-3px}.gt small{font-size:26px;margin-left:6px;letter-spacing:0}
+.gx .gl{font-size:24px;margin-top:8px;font-weight:500}.gx .gd{font-size:16px;color:#8e8e93;margin-top:8px}
+.trk{position:absolute;left:30px;right:30px;bottom:50px;height:64px;border-radius:32px;background:#1c1c1e;text-align:center;line-height:64px;color:#8e8e93;font-size:17px}
+.kn{position:absolute;left:4px;top:4px;width:56px;height:56px;border-radius:50%;background:#fff;color:#000;font-size:34px;line-height:52px;touch-action:none;cursor:grab}
+.cap{position:absolute;left:0;right:0;text-align:center;font-size:26px;color:var(--gold);text-shadow:2px 2px 0 #000;animation:bl 1s infinite}
+.spot{position:absolute;inset:0;background:radial-gradient(circle at 450px 175px,transparent 55px,rgba(0,0,0,.82) 150px)}
+#bk1{position:absolute;left:422px;top:150px;cursor:pointer;animation:fl .8s infinite alternate;filter:drop-shadow(0 0 10px #ffd35c) drop-shadow(0 0 22px #ffd35c)}@keyframes fl{to{transform:translateY(-10px)}}
+.sc3{position:absolute;left:390px;top:90px;width:180px;height:240px;perspective:900px;cursor:grab}
+.cube{position:relative;width:180px;height:240px;transform-style:preserve-3d}.f{position:absolute}
+.fr{width:180px;height:240px;transform:translateZ(24px);background:#c0392b;border:7px solid #7b241c;text-align:center;padding-top:50px;color:var(--gold);font-size:30px;line-height:1.3}.fr i{display:block;margin-top:34px;font-style:normal;font-size:44px}
+.bk{width:180px;height:240px;transform:rotateY(180deg) translateZ(24px);background:#a93226;border:7px solid #7b241c}
+.sp{width:48px;height:240px;left:66px;transform:rotateY(-90deg) translateZ(90px);background:#8e2a1f}
+.pg{width:48px;height:240px;left:66px;transform:rotateY(90deg) translateZ(90px);background:repeating-linear-gradient(0deg,#f6ecd2 0 3px,#d9ccaa 3px 4px)}
+.tp,.bt{width:180px;height:48px;top:96px;background:repeating-linear-gradient(90deg,#f6ecd2 0 3px,#d9ccaa 3px 4px)}.tp{transform:rotateX(90deg) translateZ(120px)}.bt{transform:rotateX(-90deg) translateZ(120px)}
+.spread{position:absolute;left:150px;top:80px;width:660px;height:360px;display:flex;perspective:1400px}
+.spread>div{width:330px;height:360px;background:#f6ecd2;color:#3a2a14;padding:28px 24px;text-align:center;font-size:24px;line-height:1.5}
+.pgL{border-radius:10px 0 0 10px;border-right:3px solid #c9b88c;opacity:0;transition:opacity .8s;padding-top:90px!important;font-size:30px!important;color:#b03a1a!important}
+.pgR{border-radius:0 10px 10px 0;display:flex;flex-direction:column;align-items:center;gap:14px}
+.spread>.cov{position:absolute;right:0;top:0;background:#c0392b;border:7px solid #7b241c;color:var(--gold);font-size:44px;padding-top:140px;transform-origin:left;transition:transform 1.1s;backface-visibility:hidden;border-radius:0 10px 10px 0}
+#hd{animation:bob .7s infinite alternate}@keyframes bob{to{transform:translateY(-8px)}}
+.panel{position:absolute;background:#000;border:4px solid #fff;outline:4px solid var(--gold);outline-offset:3px;border-radius:4px;padding:18px 24px}
+.panel h2{font-size:28px;color:var(--gold);font-weight:400;text-shadow:3px 3px 0 var(--brk)}.panel p,.panel li{font-size:19px;line-height:1.7;color:#ddd}.panel ul{list-style:none}
+.mg{position:absolute;inset:0;background:#000}
+.top{height:56px;display:flex;align-items:center;gap:24px;padding:0 24px;border-bottom:4px solid #fff;background:repeating-linear-gradient(90deg,#000 0 30px,#111 30px 32px)}
+.top h2{font-size:26px;font-weight:400;color:var(--gold);text-shadow:3px 3px 0 var(--brk)}
+.hp{font-size:26px;color:var(--red);letter-spacing:3px}.hp i{font-style:normal;color:#444}
+#dm{position:absolute;left:36px;top:82px;animation:bob .9s infinite alternate}
+.bub{position:absolute;left:14px;top:222px;width:212px;min-height:110px;padding:12px;border:3px solid #fff;border-radius:10px;font-size:16px;line-height:1.6;background:#000}
+.bub:before{content:"";position:absolute;top:-14px;left:60px;border:7px solid transparent;border-bottom:7px solid #fff;border-top:0}
+.gm{position:absolute;left:250px;top:72px;right:20px;bottom:180px}
+.area{position:relative;display:grid;grid-template-columns:200px 1fr 200px;margin-top:4px}.area>div{display:flex;flex-direction:column;gap:10px;z-index:1}.area svg{position:absolute;inset:0;width:100%;height:100%}
+.it{height:44px;font-size:21px;color:#000;background:var(--gold);border:3px solid #000;box-shadow:inset -3px -3px 0 #b8940a,inset 3px 3px 0 #ffe970,0 3px 0 #000}
+.it.sel{background:#fff;outline:3px solid var(--red)}.it.ok{background:var(--grn);color:#fff;box-shadow:inset -3px -3px 0 #25762b,inset 3px 3px 0 #8be08f}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.qh{display:flex;align-items:center;gap:22px;font-size:30px;color:var(--gold);margin-top:4px}.qh small{display:block;font-size:16px;color:#aaa}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 10px}.opts .mb{padding:12px;font-size:22px}
+.fb{min-height:28px;font-size:19px;color:#ffe9a8;line-height:1.6}
+.row{display:flex;gap:12px;justify-content:center;margin-top:12px}
+.spine{width:84px;height:110px;color:#fff;border:3px solid #fff;font-size:24px;text-shadow:2px 2px 0 #000;line-height:1.4}.spine small{display:block;font-size:14px}
+.slot{width:90px;height:120px;border:3px dashed #888;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.tb{position:absolute;bottom:12px;width:76px;height:56px;background:#000b;border:3px solid #fff;font-size:22px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.hbar{position:absolute;left:12px;top:10px;display:flex;gap:18px;align-items:center;background:#000;border:3px solid #fff;padding:6px 14px;font-size:20px;color:var(--gold)}.hbar b{font-weight:400;color:var(--red);letter-spacing:2px}.hbar b i{font-style:normal;color:#444}
+.cert{position:absolute;left:230px;top:30px;width:500px;height:260px;background:#000;border:4px solid #fff;outline:4px solid var(--gold);outline-offset:4px;text-align:center;padding-top:30px;font-size:22px;line-height:1.7}
+.cert h2{font-size:38px;font-weight:400;color:var(--gold);text-shadow:3px 3px 0 var(--brk)}
+.stamp{position:absolute;right:30px;bottom:24px;width:78px;height:78px;border:4px solid var(--red);border-radius:50%;color:var(--red);font-size:20px;line-height:1.2;padding-top:20px;transform:rotate(-14deg);animation:st .5s}@keyframes st{from{transform:scale(3) rotate(-14deg);opacity:0}}
+.bad{text-align:center;position:absolute;left:0;right:0;top:50px}.bad h1{font-size:100px;font-weight:400;color:var(--red);text-shadow:6px 6px 0 #400;animation:bl 1.4s infinite}
+.hl{outline:4px solid #fff;animation:bl .5s infinite}#ht{padding:6px 14px;font-size:18px}</style></head><body>
+<div id="stage"><canvas id="bg" width="160" height="90"></canvas><div id="ch"></div><div id="ui"></div>
+<div id="dlg"><span id="nm"></span><span id="tx"></span><span id="ar">▼</span></div><div id="fx"></div>
+<div id="hud"><button id="hs">저장</button><button id="hr">다시하기</button><button id="hh">처음으로</button></div><div id="toast"></div></div>
+<script>
+const $=s=>document.querySelector(s),stage=$('#stage'),bg=$('#bg'),g=bg.getContext('2d'),ch=$('#ch'),ui=$('#ui'),fx=$('#fx'),dlg=$('#dlg'),nm=$('#nm'),tx=$('#tx'),ar=$('#ar'),hud=$('#hud');
+const sc=()=>Math.min(innerWidth/960,innerHeight/540);function fit(){stage.style.transform='scale('+sc()+')'}addEventListener('resize',fit);fit();
+let AC;function sfx(f,d=.08,t='square',v=.035){try{AC=AC||new AudioContext();const o=AC.createOscillator(),q=AC.createGain();o.type=t;o.frequency.value=f;q.gain.value=v;o.connect(q);q.connect(AC.destination);o.start();q.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function spr(rows,pal,s){const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const x=c.getContext('2d');rows.forEach((r,j)=>[...r].forEach((k,i)=>{if(pal[k]){x.fillStyle=pal[k];x.fillRect(i,j,1,1)}}));if(s){c.style.width=c.width*s+'px';c.style.height=c.height*s+'px';c.style.imageRendering='pixelated'}return c}
+const PL=['...hhhhhh...','..hhhhhhhh..','..hssssssh..','..sesssses..','..ssssssss..','...ssmmss...','..wwwwwwww..','.wwwwwwwwww.','sswwwwwwwwss','ss.wwwwww.ss','...bbbbbb...','...bbbbbb...','...bb..bb...','...bb..bb...','..kkk..kkk..','..kkk..kkk..'],PLp={h:'#4a2c1a',s:'#f5c9a0',e:'#222',m:'#c0504d',w:'#f4f4f4',b:'#3a5fcd',k:'#333'};
+const LB=['...hhhhhh...','..hhhhhhhh..','.hhssssssshh','.hhsesssesh.','.hhsssssssh.','.h.ssmmss.h.','..cccccccc..','.cccwwwwccc.','sscccwwcccss','ss.cccccc.ss','..rrrrrrrr..','.rrrrrrrrrr.','.rrrrrrrrrr.','...ss..ss...','...ss..ss...','..kkk..kkk..'],LBp={h:'#3b2a20',s:'#f5c9a0',e:'#222',m:'#c0504d',c:'#2e8b57',w:'#f4f4f4',r:'#6b4c9a',k:'#333'};
+const DM=['h.............h','hh...........hh','.hhppppppppphh.','..ppppppppppp..','..kkkppppkkkp..','..pyypppppyypp.','..ppppppppppp..','..pwpwpwpwpwp..','...ppppppppp...','..rrrrrrrrrrr..','.rrrrrrrrrrrrr.','rrrrrrrrrrrrrrr','rrrrrrrrrrrrrrr','.rrrrrrrrrrrrr.','..rr.......rr..','..kk.......kk..'],DMp={h:'#f5e6c8',p:'#8e44ad',k:'#000',y:'#ffd400',w:'#fff',r:'#8b0000'};
+const WM=['dddddddddddd','dsppppppppdw','dsppppppppdw','dspekppekpdw','dsppppppppdw','dsppmmmmppdw','dsppppppppdw','dsppppppppdw','dddddddddddd','..ff....ff..','.fff....fff.'],WMp={d:'#1a0626',s:'#4a1f78',p:'#8e44ad',w:'#f6ecd2',e:'#fff',k:'#000',m:'#300',f:'#1a0626'};
+const HAND=['....dd......','...dood.....','...dood.....','...doodddd..','...doodoodd.','.dddoodoodod','doodoooooood','dooooooooood','.dooooooood.','..doooooood..','...doooood...','...dddddd...'],HANDp={d:'#6b3a1a',o:'#f5c9a0'};
+const BK=['dddddddddd','drrrrrrrdw','drwwwwwrdw','drwwwwwrdw','drrrrrrrdw','drrrrrrrdw','drrrrrrrdw','drrrrrrrdw','drrrrrrrdw','drrrrrrrdw','dddddddddd'],BKp={d:'#4a1410',r:'#d64545',w:'#f6ecd2'};
+const CL=['#d64545','#3f7fd6','#45a85a','#e0b83a','#8a52c4','#e07a2f','#2fa5a5'];
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+function bl(v){bg.style.filter=v?'blur('+v+'px)':'none'}function bgBlack(c){R(0,0,160,90,c||'#000');bl(0)}
+function bgAlley(){['#ffd9a0','#ffc78a','#f9b27a','#f29b72','#e58a6e','#d77a6a'].forEach((c,i)=>R(0,i*9,160,9,c));R(0,54,160,36,'#6b6a78');R(0,54,160,2,'#4a4a5a');for(let i=0;i<6;i++)R(60+i*14,78,8,2,'#d9d9c0');
+ [[40,30,16],[56,22,14],[70,34,18],[88,26,14],[102,32,18]].forEach(([x,h,w],i)=>R(x,54-h,w,h,['#8a7a94','#7a6d88','#9a8aa0'][i%3]));R(0,6,44,62,'#5b4b6b');R(116,0,44,68,'#4f4361');
+ for(let y=12;y<58;y+=10)for(let x=5;x<40;x+=10){R(x,y,5,6,(x+y)%20?'#ffe08a':'#3a3050');R(x+116,y-6,5,6,(x+y)%20?'#3a3050':'#ffe08a')}R(98,30,2,38,'#2a2a35');R(95,28,8,3,'#ffe08a')}
+function bgLib(){seed=7;R(0,0,160,60,'#e3d3ad');R(0,60,160,30,'#9b6a3a');for(let i=0;i<10;i++)R(i*16,60,1,30,'#7d5430');
+ for(let s=0;s<3;s++){const x=6+s*52;R(x,8,44,56,'#6d4523');for(let r=0;r<4;r++){R(x+2,10+r*13,40,11,'#3b2412');let bx=x+3;while(bx<x+40){const w=2+(rnd()*3|0),h=7+(rnd()*4|0);R(bx,21+r*13-h,w,h,CL[rnd()*7|0]);bx+=w}}}R(0,64,160,2,'#6d4523');R(110,70,46,6,'#c8914f')}
+function bgCart(){seed=3;R(0,0,160,60,'#c9d6d8');R(0,60,160,30,'#a98458');R(0,60,160,2,'#8a6a40');R(22,8,116,3,'#8d99a3');R(24,8,3,70,'#8d99a3');R(133,8,3,70,'#8d99a3');
+ [34,52,70].forEach(y=>{R(24,y,112,3,'#8d99a3');let bx=29;while(bx<130){const w=3+(rnd()*3|0),h=10+(rnd()*7|0);R(bx,y-h,w,h,'#7d8588');bx+=w+1}});[28,126].forEach(x=>{R(x,78,7,7,'#222');R(x+2,80,3,3,'#888')})}
+function setBg(f,b){f();bl(b)}
+let G={h:5,d:[0,0,0,0],c:0},PS=null,tt,alarmT,stopFn,cur='',K={},dead=0;
+const COINS=[[140,170],[170,150],[200,170],[480,170],[520,150],[560,170],[820,170],[860,150],[1160,170],[1200,150],[1480,170],[1520,150]];
+function newG(){dead=0;G={h:5,d:[0,0,0,0],c:0};PS={x:60,tut:0,got:[],mon:[200,520,900,1240,1560].map(x=>({x,o:x,a:1,dir:-1}))}}newG();
+const hrt=()=>'<b>'+'♥'.repeat(Math.max(G.h,0))+'<i>'+'♥'.repeat(5-Math.max(G.h,0))+'</i></b>';
+function stopAlarm(){clearInterval(alarmT);alarmT=0}function startAlarm(){if(alarmT)return;const b=()=>{sfx(1320,.1);setTimeout(()=>sfx(1320,.1),160)};b();alarmT=setInterval(b,700)}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',1600)}
+function trans(kind,cb){fx.style.background=kind=='white'?'#fff':'#000';fx.style.pointerEvents='auto';const w=kind=='wipe',i=w?[{clipPath:'inset(0 100% 0 0)',opacity:1},{clipPath:'inset(0 0 0 0)',opacity:1}]:[{opacity:0},{opacity:1}],o=w?[{clipPath:'inset(0 0 0 0)',opacity:1},{clipPath:'inset(0 0 0 100%)',opacity:1}]:[{opacity:1},{opacity:0}];
+ fx.animate(i,{duration:600,fill:'forwards'}).onfinish=()=>{cb();fx.animate(o,{duration:600,fill:'forwards'}).onfinish=()=>{fx.getAnimations().forEach(a=>a.cancel());fx.style.pointerEvents='none'}}}
+function go(n,k){const f=()=>{clearInterval(tt);stopFn&&stopFn();stopFn=null;if(n!='alarm'&&n!='phone')stopAlarm();ui.innerHTML='';ch.innerHTML='';dlg.style.display='none';dlg.onclick=null;cur=n;hud.style.display=n=='title'?'none':'flex';S[n]()};k?trans(k,f):f()}
+function talk(lines,done){let i=0,typing=false;dlg.style.display='block';const fin=()=>{clearInterval(tt);tx.textContent=lines[i][1];typing=false;ar.style.visibility='visible'};
+ function show(){const[n,t]=lines[i];nm.textContent=n;nm.style.display=n?'block':'none';tx.textContent='';ar.style.visibility='hidden';typing=true;let k=0;clearInterval(tt);tt=setInterval(()=>{tx.textContent=t.slice(0,++k);if(k%2)sfx(n=='대마왕'?200:600,.02);if(k>=t.length)fin()},36)}
+ dlg.onclick=()=>{if(typing){fin();return}sfx(780,.05);if(++i>=lines.length){dlg.style.display='none';dlg.onclick=null;done&&done()}else show()};show()}
+function chars(p,l,d){ch.innerHTML='';const add=(s,pal,sz,pos)=>{const c=spr(s,pal,sz);c.style.cssText+=';position:absolute;top:'+(sz>10?190:250)+'px;'+pos;ch.appendChild(c)};p&&add(PL,PLp,9,'left:150px');l&&add(LB,LBp,9,'right:150px');d&&add(DM,DMp,12,'right:130px')}
+const KDC=[['000','총류','백과사전·도서관학·컴퓨터처럼 한 분야로 묶기 어려운 책이 모여.'],['100','철학','철학·심리학·윤리학 책이 여기에 꽂혀.'],['200','종교','불교·기독교 같은 종교 책이 모이는 곳이지.'],['300','사회과학','정치·경제·법·교육 책이 여기에 있어.'],['400','순수과학','수학·물리·화학·생물 같은 기초 과학이야.'],['500','기술과학','의학·공학·농업·가정처럼 응용 기술 책이 모여.'],['600','예술','음악·미술·연극·체육 책이 여기에 꽂혀.'],['700','언어','국어·영어 같은 각 나라의 말과 글이야.'],['800','문학','소설·시·희곡 같은 문학 작품이 모이지.'],['900','역사','역사·지리·전기 책이 여기에 있어.']],kn=n=>KDC[+n[0]][1];
+const shuf=a=>[...a].sort(()=>Math.random()-.5),TAUNT=['크하하! 틀렸다! 목숨 하나 가져간다!','그것도 모르면서 여기서 나가겠다고?','킥킥, 번호를 다시 살펴보거라!','역시 책을 아무데나 꽂던 녀석이로군!'],tn=()=>TAUNT[Math.random()*4|0];
+const S={};
+S.title=()=>{bgBlack();let sv=null;try{sv=JSON.parse(localStorage.getItem('kdcq'))}catch(e){}
+ ui.innerHTML='<div class="ttl"><p class="sub">도서관 정리보조 봉사활동</p><h1>KDC 도서관 모험</h1><p class="sub">책에도 주소가 있다고?</p><div class="menu"><button class="wb" id="ns">새로 시작</button><button class="wb" id="ct">이어하기</button></div></div>';
+ $('#ct').disabled=!sv||!S[sv.s];$('#ns').onclick=()=>{sfx(880);newG();go('alarm','fade')};$('#ct').onclick=()=>{sfx(880);newG();G=sv.G||G;PS.x=sv.x||60;go(sv.s=='bad'?'plat':sv.s,'fade')}};
+S.alarm=()=>{bgBlack();ui.innerHTML='<p class="cap" style="top:240px;color:#ddd">삐리리리리링…</p>';startAlarm();tt=setTimeout(()=>go('phone'),3000)};
+S.phone=()=>{bgBlack();startAlarm();ui.innerHTML='<div class="gx"><div class="sb"><span>7:30</span><span>5G ▂▄▆█ 82%</span></div><svg class="bell" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></svg><div class="gt">7:30<small>AM</small></div><div class="gl">도서관 봉사활동 가는 날</div><div class="gd">오늘 · 알람</div><div class="trk"><div class="kn" id="kn">›</div><span>밀어서 해제</span></div></div>';
+ const kn=$('#kn');let d=0,sx=0,mx=0,max=kn.parentNode.offsetWidth-64;const off=()=>{stopAlarm();sfx(500,.1);go('mono')};
+ kn.onpointerdown=e=>{d=1;sx=e.clientX;mx=0;kn.setPointerCapture(e.pointerId)};kn.onpointermove=e=>{if(!d)return;mx=Math.max(0,Math.min(max,(e.clientX-sx)/sc()));kn.style.left=4+mx+'px'};
+ kn.onpointerup=()=>{d=0;if(mx>max*.8||mx<4)off();else kn.style.left='4px'}};
+S.mono=()=>{bgBlack();talk([['나','아…. 맞다. 오늘 도서관에 봉사시간 채우러 가는 날이었지.'],['나','귀찮아… 그래도 봉사시간 모자라면 생기부 채우기 힘드니까…'],['나','영차, 가서 대충 시간이나 때우고 와야겠다.']],()=>go('alley','wipe'))};
+S.alley=()=>{setBg(bgAlley,3);chars(1);talk([['나','도서관 정리보조라던데… 뭘 하는 거지?'],['나','그냥 적당히 책만 아무데나 꽂아 놓고 퇴근하면 되려나?'],['나','뭐, 모르겠다. 일단 가면 사서 선생님이 알려 주시겠지.']],()=>go('library','fade'))};
+S.library=()=>{setBg(bgLib,3);chars(1,1);talk([['사서 선생님','오늘 봉사하러 온 학생이 너니?'],['나','네.'],['사서 선생님','좋아. 그럼 일단 저기 북카트에 있는 책부터 먼저 정리해 줄래?']],()=>go('cart','fade'))};
+S.cart=()=>{setBg(bgCart,0);talk([['나','네…']],()=>{ui.innerHTML='<div class="spot"></div><div id="bk1"></div><p class="cap" style="top:60px">▼ 빛나는 책을 클릭해 보세요</p>';$('#bk1').appendChild(spr(BK,BKp,5));
+ $('#bk1').onclick=()=>{sfx(660);ui.innerHTML='<div class="dim"></div>';const b=spr(BK,BKp,16);b.style.cssText+=';position:absolute;left:400px;top:130px';ui.appendChild(b);talk([['나','이걸 갖다놓으면 되려나? 근데 어디로 가져다 놓아야 하는 거지…']],()=>go('book'))}})};
+S.book=()=>{setBg(bgCart,0);ui.innerHTML='<div class="dim"></div><div class="sc3" id="sc"><div class="cube" id="cb"><div class="f fr">문헌정보<br>모험<i>KDC</i></div><div class="f bk"></div><div class="f sp"></div><div class="f pg"></div><div class="f tp"></div><div class="f bt"></div></div></div><p class="cap" style="top:370px;color:#fff;font-size:22px;letter-spacing:4px">CLICK</p>';
+ let rx=-14,ry=-30,dr=0,mv=0,mx,my,alive=true;stopFn=()=>alive=false;const cb=$('#cb'),sc3=$('#sc');
+ const rot=()=>cb.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)';rot();
+ sc3.onpointerdown=e=>{dr=1;mv=0;mx=e.clientX;my=e.clientY;sc3.setPointerCapture(e.pointerId)};sc3.onpointermove=e=>{if(!dr)return;const dx=e.clientX-mx,dy=e.clientY-my;mx=e.clientX;my=e.clientY;mv+=Math.abs(dx)+Math.abs(dy);ry+=dx*.6;rx=Math.max(-80,Math.min(80,rx-dy*.6));rot()};sc3.onpointerup=()=>{dr=0;if(mv<6)openBook()}};
+function openBook(){stopFn&&stopFn();sfx(660);ui.innerHTML='<div class="dim"></div><div class="spread"><div class="pgL" id="pl">도서관 봉사를<br>처음 오는<br>당신을 위해!</div><div class="pgR"><p style="font-size:24px;color:#3a2a14;margin-top:20px">책을 어디 돌려놓아야 할지<br>모르겠다면<br>여기를 누르세요!</p><button class="org" id="g1">여기를 눌러!</button><div id="hd"></div></div><div class="cov" id="cv">KDC</div></div>';
+ $('#hd').appendChild(spr(HAND,HANDp,6));setTimeout(()=>{$('#cv').style.transform='rotateY(-178deg)';$('#pl').style.opacity=1;sfx(440,.2)},300);$('#g1').onclick=()=>{sfx(980,.2);go('huh','white')}}
+S.huh=()=>{bgBlack('#fff');talk([['나','뭐… 뭐야?!']],()=>go('demon','fade'))};
+S.demon=()=>{bgBlack();chars(1,0,1);talk([['대마왕','크하하하! 드디어 눈을 떴구나, 꼬마 사서여!'],['나','뭐… 뭐예요? 여긴 어디고, 아저씨는 누구세요?!'],['대마왕','나는 책을 마구 뒤섞는 대마왕! 여기는 분류의 던전이다.'],['대마왕','너는 책을 아무데나 꽂아도 된다고 했지? 그 죄로 이곳에 끌려왔다!'],['나','그, 그건 그냥 해 본 소리인데요…'],['대마왕','KDC가 뭔지는 아느냐? 한국십진분류법! 세상의 모든 책을 000부터 900까지 열 개 주제로 나누어 번호를 붙이는 규칙이지.'],['대마왕','번호가 있어야 같은 주제의 책이 한곳에 모이고, 누구나 원하는 책을 찾을 수 있는 법!'],['대마왕','이 세계에는 ? 상자가 네 개 있다. 상자마다 내가 낸 시험이 숨어 있지. 모두 풀어야 출구 파이프가 열린다!'],['대마왕','단, 틀릴 때마다 목숨이 하나씩 사라진다. 하트 세 개가 모두 사라지면… 영원히 나갈 수 없다, 크크크!'],['나','으… 어쩔 수 없네. 해 볼게요!']],()=>go('plat','fade'))};
+const BL=[[340,'선 잇기'],[700,'책 찾기'],[1060,'서가 정리'],[1380,'문학 나라']],W=1800,GY=222;
+S.plat=()=>{bgBlack();const cv=document.createElement('canvas');cv.width=480;cv.height=270;cv.style.cssText='position:absolute;inset:0;width:960px;height:540px;image-rendering:pixelated';ui.appendChild(cv);const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
+ ui.insertAdjacentHTML('beforeend','<div class="hbar" id="hb"></div>');const upd=()=>$('#hb').innerHTML=hrt()+'<span>● '+G.c+'</span><span>BOX '+G.d.reduce((a,b)=>a+b)+'/4</span>';upd();
+ [['◀','left:12px','l'],['▶','left:98px','r'],['▼','left:184px','d'],['점프','right:12px','j']].forEach(([t,p,k])=>{const b=document.createElement('div');b.className='tb';b.style.cssText+=p;b.textContent=t;b.onpointerdown=e=>{K[k]=1;e.preventDefault()};b.onpointerup=b.onpointerleave=()=>K[k]=0;ui.appendChild(b)});
+ const pc=spr(PL,PLp),bk=spr(BK,BKp),wm=spr(WM,WMp),P={x:PS.x,y:190,vx:0,vy:0,on:1,f:1,inv:0},B=[];let alive=true,run=false,lk=0;stopFn=()=>alive=false;
+ BL.forEach(([x],i)=>B.push({x:x-32,y:88,t:'b',u:0},{x,y:88,t:'q',i,u:0},{x:x+32,y:88,t:'b',u:0}));
+ if(PS.tut)run=true;else{ui.insertAdjacentHTML('beforeend','<div class="panel how" style="left:170px;top:50px;width:620px"><h2>게임 방법</h2><ul><li>← → 이동 / 스페이스 점프</li><li>? 상자를 아래에서 머리로 치기</li><li>몬스터는 밟아서 쓰러뜨리기</li></ul><div style="text-align:center;margin-top:14px"><button class="mb" id="go">시작!</button></div></div>');$('#go').onclick=()=>{PS.tut=1;$('.how').remove();run=true}}
+ function hurt(m){G.h--;upd();P.inv=90;P.vy=-6;P.x+=P.x<m.x?-30:30;sfx(120,.3,'sawtooth');if(G.h<=0){alive=false;setTimeout(()=>go('bad','fade'),500)}}
+ function step(){if(!run)return;const m=(K.r?1:0)-(K.l?1:0);P.vx=m*2.7;if(m)P.f=m;if(K.j&&P.on){P.vy=-10.5;P.on=0;sfx(520,.15)}P.x=Math.max(0,Math.min(W-24,P.x+P.vx));const py=P.y;P.vy+=.55;P.y+=P.vy;
+  B.forEach(b=>{if(P.vy<0&&P.x+24>b.x+2&&P.x<b.x+30&&py>=b.y+31&&P.y<b.y+32){P.y=b.y+32;P.vy=1;b.u=8;sfx(180,.12);if(b.t=='q'&&!G.d[b.i]&&alive){alive=false;PS.x=P.x;sfx(1040,.3);setTimeout(()=>go('g'+b.i,'fade'),400)}}b.u>0&&b.u--});
+  if(P.y+32>=GY){P.y=GY-32;P.vy=0;P.on=1}
+  COINS.forEach((q,k)=>{if(!PS.got[k]&&Math.abs(P.x+12-q[0])<16&&Math.abs(P.y+16-q[1])<22){PS.got[k]=1;G.c++;sfx(1200,.1);upd()}});
+  PS.mon.forEach(m=>{if(!m.a)return;const d=P.x-m.x;if(Math.abs(d)<240)m.x+=Math.sign(d)*.8;else{m.x+=m.dir*.4;if(Math.abs(m.x-m.o)>70)m.dir*=-1}
+   if(alive&&P.x+22>m.x+2&&P.x+2<m.x+22&&P.y+32>GY-22){if(P.vy>0&&P.y+32<GY-8){m.a=0;P.vy=-7;sfx(300,.1);G.c++;upd()}else if(!P.inv)hurt(m)}});
+  P.inv>0&&P.inv--;
+  if(K.d&&P.x+12>1696&&P.x+12<1748&&alive&&!lk){if(G.d.every(x=>x)){alive=false;go('clear','white')}else{lk=1;toast('🔒 아직 닫혀 있어! 상자 '+G.d.reduce((a,b)=>a+b)+'/4 클리어');setTimeout(()=>lk=0,1500)}}}
+ function draw(){const cam=Math.max(0,Math.min(W-480,P.x-220)),X=x=>Math.round(x-cam);c.fillStyle='#5c94fc';c.fillRect(0,0,480,270);c.fillStyle='#fff';for(let i=0;i<9;i++){const x=X(i*230+40-cam*.5+cam*0),y=30+(i*37%50);c.fillRect(x,y,56,14);c.fillRect(x+8,y-8,36,10)}
+  c.fillStyle='#3fa23f';for(let i=0;i<6;i++){c.beginPath();c.arc(X(i*340+90),GY,70+i%2*20,Math.PI,0);c.fill()}
+  c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--brk');c.fillRect(0,GY,480,48);c.fillStyle='#7a3d10';for(let x=-(cam%32);x<480;x+=32){c.fillRect(x,GY,2,24);c.fillRect(x+16,GY+24,2,24)}for(let y=GY;y<270;y+=24)c.fillRect(0,y,480,2);
+  c.fillStyle='#f5b800';COINS.forEach((q,k)=>{if(!PS.got[k]){c.fillRect(X(q[0])-5,q[1]-7,10,14);c.fillStyle='#fff3a0';c.fillRect(X(q[0])-2,q[1]-4,3,8);c.fillStyle='#f5b800'}});
+  B.forEach(b=>{const y=b.y-b.u,x=X(b.x);if(b.t=='q'){const dn=G.d[b.i];c.fillStyle=dn?'#8a6a3a':'#f5b800';c.fillRect(x,y,32,32);c.strokeStyle='#7a4a00';c.lineWidth=3;c.strokeRect(x+1.5,y+1.5,29,29);if(!dn){c.fillStyle='#fff';c.font='bold 24px monospace';c.fillText('?',x+10,y+25)}c.fillStyle='#fff';c.font='11px sans-serif';c.textAlign='center';c.fillText(dn?'CLEAR':BL[b.i][1],x+16,y-6);c.textAlign='left'}else{c.fillStyle='#c8642c';c.fillRect(x,y,32,32);c.fillStyle='#6b2d10';c.fillRect(x,y+15,32,2);c.fillRect(x+15,y,2,16);c.fillRect(x+7,y+16,2,16);c.fillRect(x+23,y+16,2,16)}});
+  const ok=G.d.every(x=>x);c.fillStyle=ok?'#43b047':'#4a6a4a';c.fillRect(X(1700),GY-56,44,56);c.fillRect(X(1696),GY-56,52,16);c.fillStyle='#000';c.fillRect(X(1700),GY-56,3,56);c.fillStyle='#fff';c.font='11px sans-serif';c.textAlign='center';c.fillText(ok?'EXIT ▼':'🔒 LOCK',X(1722),GY-64);c.textAlign='left';
+  PS.mon.forEach(m=>{if(m.a)c.drawImage(wm,X(m.x),GY-22,24,22)});
+  if(!P.inv||P.inv%8<4){c.save();if(P.f<0){c.translate(X(P.x)+24,P.y);c.scale(-1,1);c.drawImage(pc,0,0,24,32)}else c.drawImage(pc,X(P.x),P.y,24,32);c.restore()}}
+ (function l(){if(!alive)return;step();draw();requestAnimationFrame(l)})()};
+const dk={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'j',w:'j',' ':'j',ArrowDown:'d',s:'d'};addEventListener('keydown',e=>{const k=dk[e.key];if(k){K[k]=1;e.preventDefault()}});addEventListener('keyup',e=>{const k=dk[e.key];if(k)K[k]=0});
+function updHp(){const h=$('#hp');if(h)h.innerHTML=hrt()}function say(t){dlg.style.display='block';dlg.onclick=null;nm.textContent='대마왕';nm.style.display='block';ar.style.visibility='hidden';clearInterval(tt);tx.textContent=t}
+function lose(t){if(dead)return 1;G.h--;updHp();say(t||tn());sfx(130,.35,'sawtooth');if(G.h<=0){dead=1;setTimeout(()=>go('bad','fade'),1400);return 1}return 0}
+let H={n:3,fn:null};function mg(t,intro,build){bgBlack();H={n:3,fn:null};ui.innerHTML='<div class="mg"><div class="top"><h2>'+t+'</h2><div class="hp" id="hp"></div><button class="mb" id="ht">힌트 3</button></div><div id="dm"></div><div class="gm" id="gm"></div></div>';updHp();$('#dm').appendChild(spr(DM,DMp,7));$('#ht').onclick=()=>{if(dead||!H.fn)return;if(H.n<=0){say('힌트는 이제 없다, 크크크!');return}H.n--;$('#ht').textContent='힌트 '+H.n;H.fn()};talk(intro,build)}
+function clr(i,t){G.d[i]=1;toast('박스 '+(i+1)+' 클리어!');sfx(1000,.3);setTimeout(()=>talk([['대마왕',t+' 남은 상자는 '+(4-G.d.reduce((a,b)=>a+b))+'개!']],()=>go('plat','fade')),900)}
+function quiz(Q,pool,done){let i=0;const gm=$('#gm');
+ function show(){const q=Q[i];gm.innerHTML='<div class="qh"></div><div class="opts" id="op"></div><div style="text-align:right"><button class="mb" id="nx" style="display:none">다음 ▶</button></div>';
+  const qh=gm.firstChild;qh.appendChild(spr(BK,BKp,6));qh.insertAdjacentHTML('beforeend','<span>'+q[0]+'<small>'+(i+1)+' / '+Q.length+'</small></span>');
+  shuf([q[1],...shuf(pool.map(p=>p[0]).filter(x=>x!=q[1])).slice(0,3)]).forEach(k=>{const b=document.createElement('button');b.className='mb';b.textContent=k+' '+pool.find(p=>p[0]==k)[1];b.dataset.k=k;$('#op').appendChild(b);
+   b.onclick=()=>{if(dead)return;const ok=k==q[1];[...$('#op').children].forEach(x=>{x.disabled=true;if(x.dataset.k==q[1])x.classList.add('good')});if(ok){sfx(1000,.2);say('그래 맞아. '+q[2])}else{b.classList.add('bad');if(lose(tn()+' 정답은 '+q[1]+'번. '+q[2]))return}$('#nx').style.display='inline-block'}});
+  H.fn=()=>{const w=[...$('#op').children].filter(x=>!x.disabled&&x.dataset.k!=q[1]);shuf(w).slice(0,2).forEach(x=>{x.disabled=true;x.classList.add('bad')});say('힌트: 오답 두 개를 지웠다. 잘 골라 보아라!')};
+  $('#nx').onclick=()=>{if(++i<Q.length)show();else done()}}show()}
+S.g0=()=>mg('박스 1  선 연결하기',[['대마왕','첫 번째 시험이다! KDC는 책을 열 개 주제, 즉 주류로 나눈다.'],['대마왕','000 총류, 100 철학, 200 종교, 300 사회과학, 400 순수과학, 500 기술과학, 600 예술, 700 언어, 800 문학, 900 역사!'],['대마왕','다섯 개씩 두 번에 나누어 왼쪽 번호와 오른쪽 주제를 이어라. 막히면 힌트를 쓰고, 틀리면 목숨이 사라진다!']],()=>{
+ say('먼저 000번대부터 400번대다. 어디 한번 이어 보시지?');
+ function rd(r){const set=KDC.slice(r*5,r*5+5);$('#gm').innerHTML='<div class="area"><div id="cl"></div><svg id="sv"></svg><div id="cr"></div></div>';let sel=null,n=0;const sv=$('#sv'),mk=(p,t,k,s)=>{const b=document.createElement('button');b.className='it';b.textContent=t;b.dataset.k=k;b.dataset.s=s;p.appendChild(b);b.onclick=()=>pick(b)};
+  set.forEach(k=>mk($('#cl'),k[0],k[0],'L'));shuf(set).forEach(k=>mk($('#cr'),k[1],k[0],'R'));
+  H.fn=()=>{const un=[...$('#cl').children].filter(b=>!b.classList.contains('ok'));if(!un.length)return;const a=un[Math.random()*un.length|0],k=KDC[+a.dataset.k[0]];say('힌트: '+a.dataset.k+'번에는 이런 책이 모인다. '+k[2]);const rb=[...$('#cr').children].find(b=>b.dataset.k==a.dataset.k);rb.classList.add('hl');setTimeout(()=>rb.classList.remove('hl'),2500)};
+  function pick(b){if(dead||b.classList.contains('ok'))return;sfx(700,.05);if(!sel||sel.dataset.s==b.dataset.s){sel&&sel.classList.remove('sel');sel=b;b.classList.add('sel');return}
+   const a=sel,x=b;sel=null;a.classList.remove('sel');if(a.dataset.k==x.dataset.k){[a,x].forEach(e=>e.classList.add('ok'));const L=a.dataset.s=='L'?a:x,Rr=L==a?x:a,k=KDC[+a.dataset.k[0]];sv.insertAdjacentHTML('beforeend','<line x1="'+(L.offsetLeft+L.offsetWidth)+'" y1="'+(L.offsetTop+22)+'" x2="'+Rr.offsetLeft+'" y2="'+(Rr.offsetTop+22)+'" stroke="#fbd000" stroke-width="4"/>');sfx(1000,.15);say('그래 맞아. '+k[0]+'번은 '+k[1]+'! '+k[2]);
+    if(++n==5){if(r)clr(0,'크윽… 첫 봉인이 풀리다니!');else setTimeout(()=>{say('좋아, 이번엔 500번대부터 900번대다!');setTimeout(()=>rd(1),1400)},1800)}}
+   else{[a,x].forEach(e=>{e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),300)});lose()}}}
+ rd(0)});
+S.g1=()=>mg('박스 2  이 책은 어디에?',[['대마왕','두 번째 시험! 책 제목을 보고 알맞은 주류를 골라라.'],['대마왕','다섯 문제 중 틀릴 때마다 목숨이 사라진다. 크크크!']],()=>{say('이번엔 쉽게 넘어가지 못할걸?');
+ quiz(shuf([['한국사 이야기','900','역사·지리·전기는 900이야.'],['수학의 정석','400','수학은 순수과학(400)이야.'],['피아노 연주법','600','음악은 예술(600)에 들어가.'],['영어 회화 첫걸음','700','외국어는 언어(700)야.'],['어린 왕자(소설)','800','소설은 문학(800)이야.'],['불교 입문','200','불교는 종교(200)야.'],['정치학 개론','300','정치·경제·법은 사회과학(300)이야.'],['도서관학 개론','000','도서관학과 컴퓨터는 총류(000)야.'],['서양 철학사','100','철학·심리학은 100이야.'],['자동차 정비','500','공학·의학 등 응용 기술은 500이야.']]).slice(0,5),KDC,()=>clr(1,'으윽… 두 번째 봉인도 풀렸다!'))});
+S.g2=()=>mg('박스 3  서가 정리',[['대마왕','세 번째 시험! 서가의 책은 청구기호 번호가 작은 것부터 차례로 꽂는 법이다.'],['대마왕','번호가 작은 책부터 눌러 서가에 꽂아라. 순서를 어기면 목숨이 사라진다!']],()=>{say('순서를 어기면 서가는 엉망진창이 되지!');
+ $('#gm').innerHTML='<div class="row" id="cr3" style="margin-top:10px"></div><div class="row" id="sh" style="margin-top:24px"></div>';
+ const nums=shuf(['005','181','325','410','520','688','723','813','911']).slice(0,5),srt=[...nums].sort();let idx=0;for(let i=0;i<5;i++)$('#sh').insertAdjacentHTML('beforeend','<div class="slot"></div>');
+ H.fn=()=>{const b=[...$('#cr3').children].find(x=>x.dataset.n==srt[idx]);if(!b)return;b.classList.add('hl');say('힌트: 남은 책 중 가장 작은 번호는 '+srt[idx]+'번이다.');setTimeout(()=>b.classList.remove('hl'),2500)};
+ nums.forEach((n,j)=>{const b=document.createElement('button');b.className='spine';b.dataset.n=n;b.style.background=CL[j];b.innerHTML=n+'<small>'+kn(n)+'</small>';$('#cr3').appendChild(b);
+  b.onclick=()=>{if(dead)return;if(n==srt[idx]){$('#sh').children[idx++].appendChild(b);b.disabled=true;b.classList.remove('hl');sfx(900,.12);say('그래 맞아. '+n+'번은 '+kn(n)+'. 번호가 작은 순서로 꽂았군!');if(idx==5)clr(2,'크으… 서가가 가지런해졌다니!')}else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300);lose('흥, 순서가 틀렸다! 가장 작은 번호부터 꽂아야지!')}}})});
+S.g3=()=>mg('박스 4  문학 나라',[['대마왕','마지막 시험이다! 800 문학은 다시 나라별로 나뉜다.'],['대마왕','810 한국, 820 중국, 830 일본, 840 영미, 850 독일, 860 프랑스… 이렇게 말이지.'],['대마왕','작품의 나라를 보고 알맞은 번호를 골라라!']],()=>{say('문학의 세계는 넓고도 복잡하지…');
+ const why='문학은 나라별로 나뉘어. 810 한국, 820 중국, 830 일본, 840 영미, 850 독일, 860 프랑스야.';quiz(shuf([['한국 시집','810'],['중국 소설','820'],['일본 소설','830'],['미국 소설','840'],['독일 희곡','850'],['프랑스 시집','860']]).slice(0,4).map(q=>[q[0],q[1],why]),[['810','한국문학'],['820','중국문학'],['830','일본문학'],['840','영미문학'],['850','독일문학'],['860','프랑스문학']],()=>clr(3,'말도 안 돼… 마지막 봉인까지!'))});
+S.bad=()=>{bgBlack();ui.innerHTML='<div class="bad"><h1>BAD END</h1><p style="font-size:24px;line-height:1.8">목숨을 모두 잃고 말았다…<br>대마왕: 크하하하! 너는 영원히 이 도서관에서 책이나 꽂게 될 것이다!</p><div style="margin-top:40px"><button class="wb" id="rt">다시 도전하기</button><button class="wb" id="tl">처음으로</button></div></div>';sfx(110,.8,'sawtooth');
+ $('#rt').onclick=()=>{newG();go('plat','fade')};$('#tl').onclick=()=>go('title','fade')};
+S.clear=()=>{bgBlack();chars(1,0,1);try{localStorage.setItem('kdcq',JSON.stringify({s:'clear',G}))}catch(e){}
+ talk([['대마왕','으아악! 모든 분류를 알아내다니… 졌다, 이 던전의 문을 열어 주마!'],['나','이제 알겠어요. 책에도 주소가 있었네요!'],['대마왕','같은 주제의 책은 번호가 비슷해 한곳에 모이지. 그래서 누구나 책을 쉽게 찾는 것이다. 가거라, 꼬마 사서여!']],()=>{
+  ui.innerHTML='<div class="cert"><h2>봉사활동 확인서</h2>도서관 정리보조 1시간<br>KDC 10개 주제 완전 정복!<div class="stamp">대마왕<br>인정</div></div><div style="position:absolute;left:0;right:0;top:320px"><button class="wb" id="ag">다시하기</button><button class="wb" id="tl">처음으로</button></div>';ch.innerHTML='';
+  $('#ag').onclick=()=>{newG();go('alarm','fade')};$('#tl').onclick=()=>go('title','fade')})};
+$('#hs').onclick=()=>{try{localStorage.setItem('kdcq',JSON.stringify({s:cur,G,x:PS.x}));toast('저장했어요')}catch(e){toast('저장할 수 없는 환경이에요')}};
+$('#hr').onclick=()=>{if(cur=='clear')return;dead=0;go(cur,'fade')};$('#hh').onclick=()=>go('title','fade');
+go('title');
+</script></body></html>
