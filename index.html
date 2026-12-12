@@ -75,7 +75,7 @@ button{font-family:inherit;cursor:pointer}
 .cert h2{font-size:38px;font-weight:400;color:var(--gold);text-shadow:3px 3px 0 var(--brk)}
 .stamp{position:absolute;right:30px;bottom:24px;width:78px;height:78px;border:4px solid var(--red);border-radius:50%;color:var(--red);font-size:20px;line-height:1.2;padding-top:20px;transform:rotate(-14deg);animation:st .5s}@keyframes st{from{transform:scale(3) rotate(-14deg);opacity:0}}
 .bad{text-align:center;position:absolute;left:0;right:0;top:50px}.bad h1{font-size:100px;font-weight:400;color:var(--red);text-shadow:6px 6px 0 #400;animation:bl 1.4s infinite}
-.hl{outline:4px solid #fff;animation:bl .5s infinite}#ht{padding:6px 14px;font-size:18px}</style></head><body>
+.mb.ex{background:#111;color:#8a8a8a;text-decoration:line-through;border:3px dashed #666;box-shadow:none}.hl{outline:4px solid #fff;animation:bl .5s infinite}#ht{padding:6px 14px;font-size:18px}</style></head><body>
 <div id="stage"><canvas id="bg" width="160" height="90"></canvas><div id="ch"></div><div id="ui"></div>
 <div id="dlg"><span id="nm"></span><span id="tx"></span><span id="ar">▼</span></div><div id="fx"></div>
 <div id="hud"><button id="hs">저장</button><button id="hr">다시하기</button><button id="hh">처음으로</button></div><div id="toast"></div></div>
@@ -109,7 +109,7 @@ function stopAlarm(){clearInterval(alarmT);alarmT=0}function startAlarm(){if(ala
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',1600)}
 function trans(kind,cb){fx.style.background=kind=='white'?'#fff':'#000';fx.style.pointerEvents='auto';const w=kind=='wipe',i=w?[{clipPath:'inset(0 100% 0 0)',opacity:1},{clipPath:'inset(0 0 0 0)',opacity:1}]:[{opacity:0},{opacity:1}],o=w?[{clipPath:'inset(0 0 0 0)',opacity:1},{clipPath:'inset(0 0 0 100%)',opacity:1}]:[{opacity:1},{opacity:0}];
  fx.animate(i,{duration:600,fill:'forwards'}).onfinish=()=>{cb();fx.animate(o,{duration:600,fill:'forwards'}).onfinish=()=>{fx.getAnimations().forEach(a=>a.cancel());fx.style.pointerEvents='none'}}}
-function go(n,k){const f=()=>{clearInterval(tt);stopFn&&stopFn();stopFn=null;if(n!='alarm'&&n!='phone')stopAlarm();ui.innerHTML='';ch.innerHTML='';dlg.style.display='none';dlg.onclick=null;cur=n;hud.style.display=n=='title'?'none':'flex';S[n]()};k?trans(k,f):f()}
+function go(n,k){const f=()=>{clearInterval(tt);stopFn&&stopFn();stopFn=null;if(n!='alarm'&&n!='phone')stopAlarm();ui.innerHTML='';ch.innerHTML='';dlg.style.display='none';dlg.onclick=null;if(n=='bad')FS=cur;cur=n;hud.style.display=n=='title'?'none':'flex';S[n]()};k?trans(k,f):f()}
 function talk(lines,done){let i=0,typing=false;dlg.style.display='block';const fin=()=>{clearInterval(tt);tx.textContent=lines[i][1];typing=false;ar.style.visibility='visible'};
  function show(){const[n,t]=lines[i];nm.textContent=n;nm.style.display=n?'block':'none';tx.textContent='';ar.style.visibility='hidden';typing=true;let k=0;clearInterval(tt);tt=setInterval(()=>{tx.textContent=t.slice(0,++k);if(k%2)sfx(n=='대마왕'?200:600,.02);if(k>=t.length)fin()},36)}
  dlg.onclick=()=>{if(typing){fin();return}sfx(780,.05);if(++i>=lines.length){dlg.style.display='none';dlg.onclick=null;done&&done()}else show()};show()}
@@ -144,13 +144,13 @@ S.plat=()=>{bgBlack();const cv=document.createElement('canvas');cv.width=480;cv.
  [['◀','left:12px','l'],['▶','left:98px','r'],['▼','left:184px','d'],['점프','right:12px','j']].forEach(([t,p,k])=>{const b=document.createElement('div');b.className='tb';b.style.cssText+=p;b.textContent=t;b.onpointerdown=e=>{K[k]=1;e.preventDefault()};b.onpointerup=b.onpointerleave=()=>K[k]=0;ui.appendChild(b)});
  const pc=spr(PL,PLp),bk=spr(BK,BKp),wm=spr(WM,WMp),P={x:PS.x,y:190,vx:0,vy:0,on:1,f:1,inv:0},B=[];let alive=true,run=false,lk=0;stopFn=()=>alive=false;
  BL.forEach(([x],i)=>B.push({x:x-32,y:88,t:'b',u:0},{x,y:88,t:'q',i,u:0},{x:x+32,y:88,t:'b',u:0}));
- if(PS.tut)run=true;else{ui.insertAdjacentHTML('beforeend','<div class="panel how" style="left:170px;top:50px;width:620px"><h2>게임 방법</h2><ul><li>← → 이동 / 스페이스 점프</li><li>? 상자를 아래에서 머리로 치기</li><li>몬스터는 밟아서 쓰러뜨리기</li></ul><div style="text-align:center;margin-top:14px"><button class="mb" id="go">시작!</button></div></div>');$('#go').onclick=()=>{PS.tut=1;$('.how').remove();run=true}}
+ PS.mon.forEach(m=>{if(m.a&&Math.abs(m.x-P.x)<220){const d=m.x<P.x?-1:1,n=P.x+d*300;m.x=(n<0||n>W-24)?P.x-d*300:n;m.o=m.x}});P.inv=150;if(PS.tut)run=true;else{ui.insertAdjacentHTML('beforeend','<div class="panel how" style="left:170px;top:50px;width:620px"><h2>게임 방법</h2><ul><li>← → 이동 / 스페이스 점프</li><li>? 상자를 아래에서 머리로 치기</li><li>몬스터는 밟아서 쓰러뜨리기</li></ul><div style="text-align:center;margin-top:14px"><button class="mb" id="go">시작!</button></div></div>');$('#go').onclick=()=>{PS.tut=1;$('.how').remove();run=true}}
  function hurt(m){G.h--;upd();P.inv=90;P.vy=-6;P.x+=P.x<m.x?-30:30;sfx(120,.3,'sawtooth');if(G.h<=0){alive=false;setTimeout(()=>go('bad','fade'),500)}}
  function step(){if(!run)return;const m=(K.r?1:0)-(K.l?1:0);P.vx=m*2.7;if(m)P.f=m;if(K.j&&P.on){P.vy=-10.5;P.on=0;sfx(520,.15)}P.x=Math.max(0,Math.min(W-24,P.x+P.vx));const py=P.y;P.vy+=.55;P.y+=P.vy;
   B.forEach(b=>{if(P.vy<0&&P.x+24>b.x+2&&P.x<b.x+30&&py>=b.y+31&&P.y<b.y+32){P.y=b.y+32;P.vy=1;b.u=8;sfx(180,.12);if(b.t=='q'&&!G.d[b.i]&&alive){alive=false;PS.x=P.x;sfx(1040,.3);setTimeout(()=>go('g'+b.i,'fade'),400)}}b.u>0&&b.u--});
   if(P.y+32>=GY){P.y=GY-32;P.vy=0;P.on=1}
   COINS.forEach((q,k)=>{if(!PS.got[k]&&Math.abs(P.x+12-q[0])<16&&Math.abs(P.y+16-q[1])<22){PS.got[k]=1;G.c++;sfx(1200,.1);upd()}});
-  PS.mon.forEach(m=>{if(!m.a)return;const d=P.x-m.x;if(Math.abs(d)<240)m.x+=Math.sign(d)*.8;else{m.x+=m.dir*.4;if(Math.abs(m.x-m.o)>70)m.dir*=-1}
+  PS.mon.forEach(m=>{if(!m.a)return;const d=P.x-m.x;if(Math.abs(d)<180)m.x+=Math.sign(d)*.6;else{m.x+=m.dir*.4;if(Math.abs(m.x-m.o)>70)m.dir*=-1}
    if(alive&&P.x+22>m.x+2&&P.x+2<m.x+22&&P.y+32>GY-22){if(P.vy>0&&P.y+32<GY-8){m.a=0;P.vy=-7;sfx(300,.1);G.c++;upd()}else if(!P.inv)hurt(m)}});
   P.inv>0&&P.inv--;
   if(K.d&&P.x+12>1696&&P.x+12<1748&&alive&&!lk){if(G.d.every(x=>x)){alive=false;go('clear','white')}else{lk=1;toast('🔒 아직 닫혀 있어! 상자 '+G.d.reduce((a,b)=>a+b)+'/4 클리어');setTimeout(()=>lk=0,1500)}}}
@@ -166,14 +166,14 @@ S.plat=()=>{bgBlack();const cv=document.createElement('canvas');cv.width=480;cv.
 const dk={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'j',w:'j',' ':'j',ArrowDown:'d',s:'d'};addEventListener('keydown',e=>{const k=dk[e.key];if(k){K[k]=1;e.preventDefault()}});addEventListener('keyup',e=>{const k=dk[e.key];if(k)K[k]=0});
 function updHp(){const h=$('#hp');if(h)h.innerHTML=hrt()}function say(t){dlg.style.display='block';dlg.onclick=null;nm.textContent='대마왕';nm.style.display='block';ar.style.visibility='hidden';clearInterval(tt);tx.textContent=t}
 function lose(t){if(dead)return 1;G.h--;updHp();say(t||tn());sfx(130,.35,'sawtooth');if(G.h<=0){dead=1;setTimeout(()=>go('bad','fade'),1400);return 1}return 0}
-let H={n:3,fn:null};function mg(t,intro,build){bgBlack();H={n:3,fn:null};ui.innerHTML='<div class="mg"><div class="top"><h2>'+t+'</h2><div class="hp" id="hp"></div><button class="mb" id="ht">힌트 3</button></div><div id="dm"></div><div class="gm" id="gm"></div></div>';updHp();$('#dm').appendChild(spr(DM,DMp,7));$('#ht').onclick=()=>{if(dead||!H.fn)return;if(H.n<=0){say('힌트는 이제 없다, 크크크!');return}H.n--;$('#ht').textContent='힌트 '+H.n;H.fn()};talk(intro,build)}
+let FS='plat',skipIntro=0,H={n:3,fn:null};function mg(t,intro,build){bgBlack();H={n:3,fn:null};ui.innerHTML='<div class="mg"><div class="top"><h2>'+t+'</h2><div class="hp" id="hp"></div><button class="mb" id="ht">힌트 3</button></div><div id="dm"></div><div class="gm" id="gm"></div></div>';updHp();$('#dm').appendChild(spr(DM,DMp,7));$('#ht').onclick=()=>{if(dead||!H.fn)return;if(H.n<=0){say('힌트는 이제 없다, 크크크!');return}H.n--;$('#ht').textContent='힌트 '+H.n;H.fn()};if(skipIntro){skipIntro=0;build()}else talk(intro,build)}
 function clr(i,t){G.d[i]=1;toast('박스 '+(i+1)+' 클리어!');sfx(1000,.3);setTimeout(()=>talk([['대마왕',t+' 남은 상자는 '+(4-G.d.reduce((a,b)=>a+b))+'개!']],()=>go('plat','fade')),900)}
 function quiz(Q,pool,done){let i=0;const gm=$('#gm');
  function show(){const q=Q[i];gm.innerHTML='<div class="qh"></div><div class="opts" id="op"></div><div style="text-align:right"><button class="mb" id="nx" style="display:none">다음 ▶</button></div>';
   const qh=gm.firstChild;qh.appendChild(spr(BK,BKp,6));qh.insertAdjacentHTML('beforeend','<span>'+q[0]+'<small>'+(i+1)+' / '+Q.length+'</small></span>');
   shuf([q[1],...shuf(pool.map(p=>p[0]).filter(x=>x!=q[1])).slice(0,3)]).forEach(k=>{const b=document.createElement('button');b.className='mb';b.textContent=k+' '+pool.find(p=>p[0]==k)[1];b.dataset.k=k;$('#op').appendChild(b);
    b.onclick=()=>{if(dead)return;const ok=k==q[1];[...$('#op').children].forEach(x=>{x.disabled=true;if(x.dataset.k==q[1])x.classList.add('good')});if(ok){sfx(1000,.2);say('그래 맞아. '+q[2])}else{b.classList.add('bad');if(lose(tn()+' 정답은 '+q[1]+'번. '+q[2]))return}$('#nx').style.display='inline-block'}});
-  H.fn=()=>{const w=[...$('#op').children].filter(x=>!x.disabled&&x.dataset.k!=q[1]);shuf(w).slice(0,2).forEach(x=>{x.disabled=true;x.classList.add('bad')});say('힌트: 오답 두 개를 지웠다. 잘 골라 보아라!')};
+  H.fn=()=>{const w=[...$('#op').children].filter(x=>!x.disabled&&x.dataset.k!=q[1]);shuf(w).slice(0,2).forEach(x=>{x.disabled=true;x.classList.add('ex')});say('힌트: 오답 두 개에 줄을 그었다. 나머지에서 골라 보아라!')};
   $('#nx').onclick=()=>{if(++i<Q.length)show();else done()}}show()}
 S.g0=()=>mg('박스 1  선 연결하기',[['대마왕','첫 번째 시험이다! KDC는 책을 열 개 주제, 즉 주류로 나눈다.'],['대마왕','000 총류, 100 철학, 200 종교, 300 사회과학, 400 순수과학, 500 기술과학, 600 예술, 700 언어, 800 문학, 900 역사!'],['대마왕','다섯 개씩 두 번에 나누어 왼쪽 번호와 오른쪽 주제를 이어라. 막히면 힌트를 쓰고, 틀리면 목숨이 사라진다!']],()=>{
  say('먼저 000번대부터 400번대다. 어디 한번 이어 보시지?');
@@ -196,7 +196,7 @@ S.g2=()=>mg('박스 3  서가 정리',[['대마왕','세 번째 시험! 서가�
 S.g3=()=>mg('박스 4  문학 나라',[['대마왕','마지막 시험이다! 800 문학은 다시 나라별로 나뉜다.'],['대마왕','810 한국, 820 중국, 830 일본, 840 영미, 850 독일, 860 프랑스… 이렇게 말이지.'],['대마왕','작품의 나라를 보고 알맞은 번호를 골라라!']],()=>{say('문학의 세계는 넓고도 복잡하지…');
  const why='문학은 나라별로 나뉘어. 810 한국, 820 중국, 830 일본, 840 영미, 850 독일, 860 프랑스야.';quiz(shuf([['한국 시집','810'],['중국 소설','820'],['일본 소설','830'],['미국 소설','840'],['독일 희곡','850'],['프랑스 시집','860']]).slice(0,4).map(q=>[q[0],q[1],why]),[['810','한국문학'],['820','중국문학'],['830','일본문학'],['840','영미문학'],['850','독일문학'],['860','프랑스문학']],()=>clr(3,'말도 안 돼… 마지막 봉인까지!'))});
 S.bad=()=>{bgBlack();ui.innerHTML='<div class="bad"><h1>BAD END</h1><p style="font-size:24px;line-height:1.8">목숨을 모두 잃고 말았다…<br>대마왕: 크하하하! 너는 영원히 이 도서관에서 책이나 꽂게 될 것이다!</p><div style="margin-top:40px"><button class="wb" id="rt">다시 도전하기</button><button class="wb" id="tl">처음으로</button></div></div>';sfx(110,.8,'sawtooth');
- $('#rt').onclick=()=>{newG();go('plat','fade')};$('#tl').onclick=()=>go('title','fade')};
+ $('#rt').onclick=()=>{G.h=5;dead=0;skipIntro=/^g/.test(FS);go(FS,'fade')};$('#tl').onclick=()=>go('title','fade')};
 S.clear=()=>{bgBlack();chars(1,0,1);try{localStorage.setItem('kdcq',JSON.stringify({s:'clear',G}))}catch(e){}
  talk([['대마왕','으아악! 모든 분류를 알아내다니… 졌다, 이 던전의 문을 열어 주마!'],['나','이제 알겠어요. 책에도 주소가 있었네요!'],['대마왕','같은 주제의 책은 번호가 비슷해 한곳에 모이지. 그래서 누구나 책을 쉽게 찾는 것이다. 가거라, 꼬마 사서여!']],()=>{
   ui.innerHTML='<div class="cert"><h2>봉사활동 확인서</h2>도서관 정리보조 1시간<br>KDC 10개 주제 완전 정복!<div class="stamp">대마왕<br>인정</div></div><div style="position:absolute;left:0;right:0;top:320px"><button class="wb" id="ag">다시하기</button><button class="wb" id="tl">처음으로</button></div>';ch.innerHTML='';
